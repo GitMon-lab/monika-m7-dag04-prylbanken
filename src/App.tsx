@@ -6,30 +6,46 @@
 //   - rendera <p className="antal" aria-live="polite">Visar {synliga.length} av {prylar.length} prylar</p>
 //   - är synliga tom? visa <p>Inga prylar matchar dina filter.</p> istället för <Prylar>
 //   - annars <Prylar prylar={synliga} ... />
-import { useState } from "react";
-import Layout from "./components/Layout.tsx";
-import Prylar from "./components/Prylar.tsx";
-import Card from "./components/Card.tsx";
-import { prylar } from "./data/prylar.ts";
-import { toggleFavorit } from "./utils/favoriter.ts";
-
+import { useState } from 'react'
+import Layout from './components/Layout.tsx'
+import Prylar from './components/Prylar.tsx'
+import Card from './components/Card.tsx'
+import { prylar } from './data/prylar.ts'
+import { toggleFavorit } from './utils/favoriter.ts'
+import Filter from './components/Filter.tsx'
+//Måsvingar runt named export, Filter är default export dp utan {}
+import { filtreraPrylar, tomtFilter } from './utils/filter.ts'
 export default function App() {
-  const [favoriter, setFavoriter] = useState<number[]>([]);
+    const [favoriter, setFavoriter] = useState<number[]>([])
 
-  function hanteraToggle(id: number) {
-    setFavoriter(toggleFavorit(favoriter, id));
-  }
+    const [filter, setFilter] = useState(tomtFilter)
+    const synliga = filtreraPrylar(prylar, filter)
+    function hanteraToggle(id: number) {
+        setFavoriter(toggleFavorit(favoriter, id))
+    }
+    return (
+        <Layout antalFavoriter={favoriter.length}>
+            <Filter filter={filter} onChange={setFilter} />
+            <p className="antal" aria-live="polite">
+                Visar {synliga.length} av {prylar.length} prylar
+            </p>
+            {synliga.length === 0 ? (
+                <p>Inga prylar matchar dina filter.</p>
+            ) : (
+                <Prylar
+                    prylar={synliga}
+                    favoriter={favoriter}
+                    onToggleFavorit={hanteraToggle}
+                />
+            )}
 
-  return (
-    <Layout antalFavoriter={favoriter.length}>
-      <Prylar prylar={prylar} favoriter={favoriter} onToggleFavorit={hanteraToggle} />
-      <Card rubrik="Så funkar det">
-        <ol>
-          <li>Hitta en pryl hos en granne.</li>
-          <li>Tryck på Låna.</li>
-          <li>Hämta, använd och lämna tillbaka.</li>
-        </ol>
-      </Card>
-    </Layout>
-  );
+            <Card rubrik="Så funkar det">
+                <ol>
+                    <li>Hitta en pryl hos en granne.</li>
+                    <li>Tryck på Låna.</li>
+                    <li>Hämta, använd och lämna tillbaka.</li>
+                </ol>
+            </Card>
+        </Layout>
+    )
 }
